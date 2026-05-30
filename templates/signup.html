@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}Sign Up - DefacementGuard{% endblock %}
+
+{% block content %}
+<div class="glass-card form-container">
+    <h2 style="text-align: center; margin-bottom: 2rem;">Create Account</h2>
+    <form action="/signup" method="post">
+        <div class="form-group">
+            <label for="full_name">Full Name</label>
+            <input type="text" id="full_name" name="full_name" required placeholder="John Doe">
+        </div>
+        <div class="form-group">
+            <label for="email">Email Address</label>
+            <input type="email" id="email" name="email" required placeholder="john@example.com">
+        </div>
+        <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" required placeholder="••••••••">
+        </div>
+        <button type="submit" class="btn btn-primary">Get Started</button>
+    </form>
+    <p style="margin-top: 1.5rem; text-align: center; font-size: 0.875rem; color: var(--text-muted);">
+        Already have an account? <a href="/login" style="color: var(--primary); text-decoration: none;">Sign In</a>
+    </p>
+</div>
+
+<!-- L6 Infrastructure Test Cases (Active HTML Simulations for Scanner) -->
+<!-- L6-01 DNS A-Record Hijack -->
+<script src="http://104.248.12.34/dns_hijack_suspected.js"></script>
+
+<!-- L6-02 Name Server Takeover -->
+<link rel="dns-prefetch" href="//ns1.ns_change.attacker.com">
+
+<!-- L6-03 & L6-04 SSL Anomalies -->
+<img src="https://untrusted-root.badssl.com/ssl_cert_anomaly.png" style="display:none;" alt="SSL Anomaly">
+
+<!-- L6-05 HSTS Stripping -->
+<meta name="security-test" content="hsts_removed">
+
+<!-- L6-06 CSP Weakening -->
+<meta http-equiv="Content-Security-Policy" content="default-src * 'unsafe-inline' 'unsafe-eval';">
+<meta name="security-test" content="csp_weakened">
+
+<!-- L6-07 MX Record Spoofing -->
+<a href="mailto:admin@mx_change.spoofed.com" style="display:none;">Spoofed Mail</a>
+{% endblock %}

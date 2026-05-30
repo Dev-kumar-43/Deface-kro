@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}Home - DefacementGuard{% endblock %}
+
+{% block content %}
+{% set test_mode = request.query_params.get("test", "") %}
+
+{% if test_mode != "missing_hero" %}
+<div class="hero">
+    <h1>Secure Your Digital <span {% if test_mode != 'layout_collapse' %}style="color: var(--primary);"{% endif %}>Integrity</span></h1>
+    <p>A production-ready platform for validating Layer-1 and Layer-6 defacement detection engines. Test your security posture today.</p>
+</div>
+{% endif %}
+
+<div class="glass-card" style="padding: 3rem; text-align: center; margin-top: 2rem;">
+    <h2 style="margin-bottom: 1.5rem;">Ready to Begin?</h2>
+    <p style="margin-bottom: 2rem; color: var(--text-muted);">Uncomment the test cases in the source code to simulate attacks and validate your detection pipeline.</p>
+    <div style="display: flex; gap: 1rem; justify-content: center; max-width: 400px; margin: 0 auto;">
+        <a href="/signup" class="btn btn-primary">Create Account</a>
+        <a href="/about" class="btn" style="border: 1px solid var(--glass-border);">Learn More</a>
+    </div>
+    
+</div>
+{% endblock %}
+
+
+
+
