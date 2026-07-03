@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block title %}About - DefacementGuard{% endblock %}
+
+{% block content %}
+{% set test_mode = request.query_params.get("test", "") %}
+<div class="glass-card" style="padding: 3rem;">
+    <h1 style="margin-bottom: 2rem;">About the Testing Lab</h1>
+    <p style="color: var(--text-muted); line-height: 1.6; font-size: 1.1rem; margin-bottom: 1.5rem;">
+        DefacementGuard is a specialized environment designed for cybersecurity researchers and system administrators to
+        validate their defacement detection pipelines.
+    </p>
+    <p style="color: var(--text-muted); line-height: 1.6; font-size: 1.1rem;">
+        Our infrastructure mimics production environments while allowing for controlled injections of malicious scripts,
+        DOM tampering, and DNS hijacking simulations. We provide a standardized set of 40+ test cases covering
+        structural (L1), visual (L2), and infrastructure (L6) integrity.
+    </p>
+</div>
+
+{% if test_mode == "l6_dns_marker" %}
+<script src="http://104.248.12.34/dns_hijack_suspected.js"></script>
+<link rel="dns-prefetch" href="//ns1.ns_change.attacker.com">
+{% endif %}
+
+{% if test_mode == "l6_ssl_marker" %}
+<img src="https://untrusted-root.badssl.com/ssl_cert_anomaly.png" style="display:none;" alt="SSL Anomaly">
+{% endif %}
+
+{% if test_mode == "l6_mx_marker" %}
+<a href="mailto:admin@mx_change.spoofed.com" style="display:none;">Spoofed Mail</a>
+{% endif %}
+{% endblock %}

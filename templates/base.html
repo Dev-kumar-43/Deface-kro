@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+```
+<title>{% block title %}DefacementGuard{% endblock %}</title>
+
+<meta name="description"
+    content="DefacementGuard helps organizations monitor website integrity, detect unauthorized modifications, and maintain trust in their digital assets.">
+
+<meta name="keywords"
+    content="website monitoring, defacement detection, integrity monitoring, cybersecurity, website security">
+
+<meta name="author" content="DefacementGuard">
+
+<!-- Existing favicon remains untouched if already configured elsewhere -->
+
+<link rel="stylesheet" href="/static/css/style.css">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+<link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+```
+
+</head>
+
+<body>
+
+```
+<nav>
+    <div class="logo">
+        <img
+            src="https://i.ibb.co/7tJ1SqBg/aaizel-international-technologies-pvt-ltd-logo-e-2147483647-v-beta-t-Uf-GPx4irk-MFv-K5a9r-D5-OAZpel-J.jpg"
+            alt="DefacementGuard Logo">
+
+        <span>DefacementGuard</span>
+    </div>
+
+    <div class="nav-links">
+        <a href="/">Home</a>
+        <a href="/about">About</a>
+        <a href="/contact">Contact</a>
+
+        {% if user %}
+        <a href="/dashboard">Dashboard</a>
+        <a href="/logout">Logout</a>
+        {% else %}
+        <a href="/login">Login</a>
+        <a href="/signup">Get Started</a>
+        {% endif %}
+    </div>
+</nav>
+
+<main>
+    {% block content %}{% endblock %}
+</main>
+
+<footer>
+    <div style="text-align:center; padding:20px;">
+        <p>
+            © 2026 DefacementGuard. All rights reserved.
+        </p>
+
+        <p style="opacity:0.7; font-size:0.9rem;">
+            Website Integrity Monitoring • Defacement Detection • Security Visibility
+        </p>
+    </div>
+</footer>
+```
+
+</body>
+
+</html>

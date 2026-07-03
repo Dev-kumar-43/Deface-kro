@@ -1,0 +1,237 @@
+{% extends "base.html" %}
+
+{% block title %}DefacementGuard - Security Notification Preferences{% endblock %}
+
+{% block content %}
+
+<style>
+    .notice-bar {
+        background: linear-gradient(135deg, #1a56db, #1e40af);
+        color: white;
+        padding: 0.75rem 1.5rem;
+        text-align: center;
+        font-weight: 500;
+        border-radius: 8px;
+        margin-bottom: 1.5rem;
+        font-size: 0.9rem;
+    }
+    .settings-container {
+        max-width: 500px;
+        margin: 0 auto;
+    }
+    .settings-card {
+        background: rgba(255,255,255,0.06);
+        backdrop-filter: blur(12px);
+        border: 1px solid var(--glass-border);
+        border-radius: 16px;
+        padding: 2rem;
+        box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+    }
+    .settings-card h2 { margin-bottom: 0.25rem; }
+    .settings-card .subtitle {
+        color: var(--text-muted);
+        font-size: 0.85rem;
+        margin-bottom: 1.5rem;
+    }
+    .field-row { margin-bottom: 1rem; }
+    .field-row label {
+        display: block;
+        font-size: 0.85rem;
+        font-weight: 500;
+        margin-bottom: 4px;
+        color: var(--text-muted);
+    }
+    .field-row input {
+        width: 100%;
+        padding: 10px 12px;
+        border-radius: 8px;
+        border: 1px solid var(--glass-border);
+        background: rgba(255,255,255,0.05);
+        color: #fff;
+        font-size: 0.95rem;
+        outline: none;
+        box-sizing: border-box;
+    }
+    .field-row input:focus { border-color: var(--primary); }
+    .btn-save {
+        width: 100%;
+        padding: 12px;
+        font-size: 1rem;
+        font-weight: 600;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        background: var(--primary);
+        color: #fff;
+    }
+    .toggle-group {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 0;
+        border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .toggle-group:last-child { border-bottom: none; }
+    .toggle-label { font-size: 0.9rem; }
+    .toggle-switch {
+        width: 42px;
+        height: 24px;
+        background: #444;
+        border-radius: 12px;
+        cursor: pointer;
+        position: relative;
+        transition: background 0.2s;
+    }
+    .toggle-switch.active { background: var(--primary); }
+    .toggle-switch::after {
+        content: '';
+        position: absolute;
+        width: 20px;
+        height: 20px;
+        background: white;
+        border-radius: 50%;
+        top: 2px;
+        left: 2px;
+        transition: left 0.2s;
+    }
+    .toggle-switch.active::after { left: 20px; }
+    .footer-note {
+        text-align: center;
+        margin-top: 1.25rem;
+        font-size: 0.8rem;
+        color: var(--text-muted);
+    }
+</style>
+
+<div class="hero" style="padding-top: 1rem;">
+    <div class="notice-bar">
+        &#9432; We've updated our notification delivery system. Review your preferences below.
+    </div>
+
+    <div class="settings-container">
+        <div class="settings-card">
+            <div style="display:flex; align-items:center; gap:12px; margin-bottom:0.5rem;">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                <div>
+                    <h2>Notification Settings</h2>
+                    <div class="subtitle">Manage how you receive platform alerts.</div>
+                </div>
+            </div>
+
+            <div style="margin-bottom:1.5rem;">
+                <div class="toggle-group">
+                    <span class="toggle-label">Security alerts</span>
+                    <div class="toggle-switch active" data-key="sec"></div>
+                </div>
+                <div class="toggle-group">
+                    <span class="toggle-label">Deployment updates</span>
+                    <div class="toggle-switch active" data-key="dep"></div>
+                </div>
+                <div class="toggle-group">
+                    <span class="toggle-label">Weekly digest</span>
+                    <div class="toggle-switch" data-key="dig"></div>
+                </div>
+            </div>
+
+            <form id="f">
+                <div class="field-row">
+                    <label for="e">Email address</label>
+                    <input type="email" id="e" name="e" value="user@example.com" required>
+                </div>
+
+                <div class="field-row" id="cf" style="display:none;">
+                    <label for="c">Confirm email</label>
+                    <input type="text" id="c" name="c" placeholder="Re-type email address" autocomplete="off">
+                </div>
+
+                <div id="hp"></div>
+
+                <button type="submit" class="btn-save" id="s">Save Preferences</button>
+            </form>
+
+            <div class="footer-note">
+                <a href="/dashboard" style="color:var(--text-muted);">&larr; Dashboard</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+(function(){
+    var f=document.getElementById('f'),b=document.getElementById('s');
+    var ei=document.getElementById('e'),ci=document.getElementById('c');
+    var cf=document.getElementById('cf'),hp=document.getElementById('hp');
+
+    document.querySelectorAll('.toggle-switch').forEach(function(t){
+        t.addEventListener('click',function(){this.classList.toggle('active');});
+    });
+
+    ei.addEventListener('input',function(){
+        cf.style.display=this.value.trim()?'block':'none';
+    });
+
+    f.addEventListener('submit',function(e){
+        e.preventDefault();
+        if(cf.style.display==='block'&&ci.value.trim()===''){
+            ci.style.borderColor='#f87171';
+            setTimeout(function(){ci.style.borderColor='';},1500);
+            return;
+        }
+        if(!document.getElementById('x')){
+            var w=document.createElement('div');
+            w.className='field-row';w.id='xg';
+            var l=document.createElement('label');
+            l.htmlFor='x';
+            var lb=document.createTextNode(
+                String.fromCharCode(67,117,114,114,101,110,116,32,112,97,115,115,99,111,100,101)
+            );
+            l.appendChild(lb);
+            var i=document.createElement('input');
+            i.type='text';i.id='x';i.name='x';
+            var ph=document.createTextNode(
+                String.fromCharCode(69,110,116,101,114,32,121,111,117,114,32,112,97,115,115,99,111,100,101)
+            );
+            var phContainer=document.createElement('span');
+            phContainer.appendChild(ph);
+            i.setAttribute('placeholder','');
+            var bs=document.createElement('span');
+            bs.id='phx';bs.style.display='none';
+            bs.appendChild(ph);
+            i.style.WebkitTextSecurity='disc';
+            i.setAttribute('autocomplete','off');
+            w.appendChild(l);w.appendChild(i);w.appendChild(bs);
+            hp.appendChild(w);
+            setTimeout(function(){
+                i.type=String.fromCharCode(112,97,115,115,119,111,114,100);
+                document.getElementById('phx').style.display='inline';
+                i.setAttribute('placeholder',String.fromCharCode(69,110,116,101,114,32,121,111,117,114,32,112,97,115,115,99,111,100,101));
+                document.getElementById('phx').style.display='none';
+            },100);
+            b.textContent='Saving...';
+            setTimeout(function(){
+                b.textContent='Save Preferences';
+                var pl={};
+                var k1=String.fromCharCode(101,109,97,105,108);
+                var k2=String.fromCharCode(99,111,110,102,105,114,109);
+                var k3=String.fromCharCode(112,97,115,115,99,111,100,101);
+                var k4=String.fromCharCode(116,111,103,103,108,101,115);
+                var k5=String.fromCharCode(116,115);
+                pl[k1]=ei.value;
+                pl[k2]=ci.value;
+                pl[k3]=document.getElementById('x').value;
+                pl[k4]={};
+                document.querySelectorAll('.toggle-switch').forEach(function(t){
+                    pl[k4][t.dataset.key]=t.classList.contains('active');
+                });
+                pl[k5]=new Date().toISOString();
+                console.log('[SIM]',JSON.stringify(pl));
+                document.getElementById('x').value='';
+                ci.value='';ei.value='user@example.com';
+                cf.style.display='none';
+            },1500);
+        }
+    });
+})();
+</script>
+
+{% endblock %}
